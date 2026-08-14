@@ -1,0 +1,6 @@
+{
+  "name": "Travel Tokyo Banner",
+  "description": "Pixel-perfect recreation of the Travel Tokyo web banner with DM Sans typography, pure black background, and white layout elements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

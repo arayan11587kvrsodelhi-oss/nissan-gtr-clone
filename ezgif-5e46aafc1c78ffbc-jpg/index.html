@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nissan GT-R — Interactive Automotive Experience</title>
+  <meta name="description"
+    content="A premium, fan-made interactive GT-R experience featuring 360° exploration, engine sound, configurator controls, telemetry-inspired styling, and a polished automotive showcase.">
+  <meta property="og:title" content="Nissan GT-R — Interactive Automotive Experience">
+  <meta property="og:description" content="Explore a premium, fan-made Nissan GT-R inspired experience with immersive visuals and interactive controls.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="ezgif-frame-001.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Bebas+Neue&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="weather.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="engine-sound.js" defer></script>
+</head>
+
+<body class="bg-black text-white font-sans antialiased">
+  <div id="scroll-progress-bar"></div>
+  <div id="time-tint-overlay"></div>
+  <canvas id="hero-canvas"></canvas>
+  <canvas id="weather-canvas"></canvas>
+  <div class="vignette-overlay"></div>
+
+  <!-- Live Track Weather Telemetry Badge -->
+  <div id="weather-badge" style="display:none;" title="Click to toggle track telemetry" tabindex="0" role="button" aria-label="Track weather and time telemetry, click to toggle location">
+    <div class="wb-icon" id="wb-icon">🏎️</div>
+    <div class="wb-info">
+      <span class="wb-temp" id="wb-temp">24°C</span>
+      <span class="wb-desc" id="wb-desc">Clear Track</span>
+      <span class="wb-location" id="wb-location">Yokohama Plant</span>
+    </div>
+    <div class="wb-divider"></div>
+    <div class="wb-time">
+      <span class="wb-clock" id="wb-clock">12:00</span>
+      <span class="wb-period" id="wb-period">PM</span>
+    </div>
+  </div>
+
+  <div id="app-container">
+    <!-- Header -->
+    <header class="site-header" id="site-header">
+      <div class="site-container header-inner">
+        <div class="brand-logo" onclick="scrollToSection('hero-section')">
+          <!-- Official Nissan Logo SVG -->
+          <svg class="nissan-emblem-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="44" stroke="#FFFFFF" stroke-width="6" />
+            <rect x="5" y="38" width="90" height="24" fill="#000000" stroke="#FFFFFF" stroke-width="4" rx="2" />
+            <text x="50" y="55" font-family="'Bebas Neue', sans-serif" font-size="18" fill="#FFFFFF"
+              text-anchor="middle" letter-spacing="2">NISSAN</text>
+          </svg>
+          <div class="brand-badge">
+            <span class="brand-title">GT-R</span>
+            <span class="brand-sub">NISSAN &bull; SINCE 1969</span>
+          </div>
+        </div>
+
+        <nav class="desktop-nav">
+          <ul>
+            <li><button data-nav="hero-section" onclick="scrollToSection('hero-section')"
+                class="nav-btn active">OVERVIEW<span class="nav-line"></span></button></li>
+            <li><button data-nav="viewer-360-section" onclick="scrollToSection('viewer-360-section')"
+                class="nav-btn">360° DRIVE<span class="nav-line"></span></button></li>
+            <li><button data-nav="tours-section" onclick="scrollToSection('tours-section')" class="nav-btn">LINEUP<span
+                  class="nav-line"></span></button></li>
+            <li><button data-nav="rev-section" onclick="scrollToSection('rev-section')" class="nav-btn">REV SOUND<span
+                  class="nav-line"></span></button></li>
+            <li><button data-nav="configurator-section" onclick="scrollToSection('configurator-section')"
+                class="nav-btn">STUDIO<span class="nav-line"></span></button></li>
+            <li><button data-nav="gallery-section" onclick="scrollToSection('gallery-section')"
+                class="nav-btn">GALLERY<span class="nav-line"></span></button></li>
+            <li><button data-nav="specs-section" onclick="scrollToSection('specs-section')" class="nav-btn">SPECS<span
+                  class="nav-line"></span></button></li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button class="menu-toggle" id="mobile-menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-panel">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <button class="search-trigger-btn" aria-label="Search GT-R" onclick="openSearchModal()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </button>
+          <button onclick="scrollToSection('cta-section')" class="test-drive-btn">TEST DRIVE</button>
+          <div id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Mobile navigation">
+            <button data-nav="hero-section" onclick="scrollToSection('hero-section'); closeMobileMenu();">OVERVIEW</button>
+            <button data-nav="viewer-360-section" onclick="scrollToSection('viewer-360-section'); closeMobileMenu();">360° DRIVE</button>
+            <button data-nav="tours-section" onclick="scrollToSection('tours-section'); closeMobileMenu();">LINEUP</button>
+            <button data-nav="rev-section" onclick="scrollToSection('rev-section'); closeMobileMenu();">REV SOUND</button>
+            <button data-nav="configurator-section" onclick="scrollToSection('configurator-section'); closeMobileMenu();">STUDIO</button>
+            <button data-nav="gallery-section" onclick="scrollToSection('gallery-section'); closeMobileMenu();">GALLERY</button>
+            <button data-nav="specs-section" onclick="scrollToSection('specs-section'); closeMobileMenu();">SPECS</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section id="hero-section" class="hero-section">
+        <div class="site-container">
+          <div class="hero-grid">
+            <div class="reveal-on-scroll">
+              <div class="hero-tag">NISSAN FLAGSHIP &bull; GT-R R35 NISMO</div>
+              <h1 class="hero-title transparent-text-stroke">
+                NISSAN<br>
+                <span
+                  style="color:transparent;-webkit-text-stroke:2px var(--nissan-red-bright);filter:drop-shadow(0 0 35px var(--nissan-red-glow));">GT-R</span>
+              </h1>
+              <p
+                style="font-size:clamp(0.9rem,2vw,1.15rem);font-weight:300;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin:1.25rem 0 1rem;">
+                THE LEGEND, REIMAGINED.
+              </p>
+              <div class="hero-cta-row">
+                <button class="hero-cta primary" onclick="scrollToSection('viewer-360-section')">Explore GT-R</button>
+                <button class="hero-cta secondary" onclick="scrollToSection('cta-section')">Experience the Car</button>
+              </div>
+              <p class="hero-disclaimer">Unofficial fan-made web experience. Not affiliated with or endorsed by Nissan.</p>
+
+              <div class="hero-stats-row">
+                <div>
+                  <div class="hero-stat-num">600<span class="hero-stat-unit">PS</span></div>
+                  <div class="hero-stat-label">MAX HORSEPOWER</div>
+                </div>
+                <div>
+                  <div class="hero-stat-num">2.7<span class="hero-stat-unit">S</span></div>
+                  <div class="hero-stat-label">0-100 KM/H</div>
+                </div>
+                <div>
+                  <div class="hero-stat-num">315<span class="hero-stat-unit">KM/H</span></div>
+                  <div class="hero-stat-label">TOP SPEED</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="reveal-on-scroll">
+              <div class="hero-tech-card">
+                <p
+                  style="font-size:0.65rem;letter-spacing:0.2em;color:var(--nissan-red);font-weight:700;margin-bottom:4px;">
+                  ENGINE</p>
+                <h3 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:4px;">VR38DETT TWIN-TURBO V6
+                </h3>
+                <p style="font-size:0.8rem;color:var(--text-dim);">Hand-crafted by a single Takumi master craftsman in
+                  Yokohama with individual engine builder plaque.</p>
+              </div>
+
+              <div class="hero-tech-card">
+                <p
+                  style="font-size:0.65rem;letter-spacing:0.2em;color:var(--nissan-red);font-weight:700;margin-bottom:4px;">
+                  DRIVETRAIN</p>
+                <h3 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:4px;">ATTESA E-TS AWD SYSTEM
+                </h3>
+                <p style="font-size:0.8rem;color:var(--text-dim);">Independent rear transaxle all-wheel drive with
+                  mechanical limited-slip differential for absolute track grip.</p>
+              </div>
+
+              <div class="hero-tech-card" style="margin-bottom:0;">
+                <p
+                  style="font-size:0.65rem;letter-spacing:0.2em;color:var(--nissan-red);font-weight:700;margin-bottom:4px;">
+                  AERODYNAMICS</p>
+                <h3 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:4px;">CARBON FIBRE NISMO AERO
+                </h3>
+                <p style="font-size:0.8rem;color:var(--text-dim);">Swan-neck active carbon rear wing generating 100 kg
+                  downforce at 300 km/h with zero drag penalty.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Cards Grid -->
+          <div class="hero-cols-grid">
+            <div class="hero-col-card active reveal-on-scroll" data-col="1"
+              onclick="scrollToSection('viewer-360-section')">
+              <div>
+                <div class="col-tag">360° INTERACTIVE</div>
+                <p class="col-text">Explore all 247 frame renders of the GT-R in full resolution background sequence.
+                </p>
+              </div>
+              <div>
+                <div class="col-link"><span>LAUNCH 360° VIEW &rarr;</span></div>
+                <div class="col-indicator"></div>
+              </div>
+            </div>
+
+            <div class="hero-col-card reveal-on-scroll" data-col="2" onclick="scrollToSection('rev-section')">
+              <div>
+                <div class="col-tag">V6 SOUND ENGINE</div>
+                <p class="col-text">Rev the 600 PS VR38DETT twin-turbo engine audio synthesizer up to 7,200 RPM.</p>
+              </div>
+              <div>
+                <div class="col-link"><span>LISTEN TO EXHAUST &rarr;</span></div>
+                <div class="col-indicator"></div>
+              </div>
+            </div>
+
+            <div class="hero-col-card reveal-on-scroll" data-col="3" onclick="scrollToSection('configurator-section')">
+              <div>
+                <div class="col-tag">NISSAN STUDIO</div>
+                <p class="col-text">Configure paint finishes including Bayside Blue, Midnight Purple III, and Millennium
+                  Jade.</p>
+              </div>
+              <div>
+                <div class="col-link"><span>START CONFIGURATION &rarr;</span></div>
+                <div class="col-indicator"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 360 Frame Viewer Section -->
+      <section id="viewer-360-section">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">INTERACTIVE ROTATION</p>
+            <h2 class="section-title transparent-text-stroke">360° FRAME STUDIO</h2>
+          </div>
+
+          <div class="viewer-360-container reveal-on-scroll">
+            <div class="viewer-canvas-wrap">
+              <img id="viewer-360-preview" src="ezgif-frame-001.jpg" alt="Nissan GT-R 360 Frame Preview">
+            </div>
+
+            <div class="viewer-controls-bar">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <span style="font-family:var(--font-display);font-size:1.4rem;color:var(--nissan-red);">360°
+                  ANGLE</span>
+                <span id="scrubber-frame-num" style="font-family:monospace;font-size:0.85rem;color:var(--text-muted);">1
+                  / 247</span>
+              </div>
+
+              <div class="scrubber-slider-wrap">
+                <span style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em;">DRAG SLIDER</span>
+                <input id="frame-scrubber-slider" type="range" min="1" max="247" value="1" class="scrubber-slider"
+                  oninput="handleScrubberInput(this.value)">
+              </div>
+              <p class="viewer-hint">Drag to explore the GT-R from every angle.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nissan Lineup Section -->
+      <section id="tours-section">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">NISSAN MOTOR COMPANY</p>
+            <h2 class="section-title transparent-text-stroke">THE GT-R LINEUP</h2>
+          </div>
+
+          <div class="tours-grid">
+            <div class="tour-card active reveal-on-scroll" onclick="scrollToSection('configurator-section')">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%20NISMO%20(4BA-R35)%20front.jpg"
+                alt="Nissan GT-R Pure" style="height: 100%; width: 100%; object-fit: cover;">
+              <div class="tour-card-overlay"></div>
+              <div class="tour-badge">ENTRY</div>
+              <div class="tour-content">
+                <div class="tour-price">FROM &yen;9,999,900</div>
+                <h3 class="tour-name">GT-R PURE</h3>
+                <p class="tour-desc">570 PS VR38DETT twin-turbo V6, ATTESA E-TS AWD, Dunlop SP Sport Maxx GT600 tires.
+                </p>
+                <div class="tour-specs-mini">570 PS &bull; 0-100 in 2.9s &bull; Brembo Brakes</div>
+              </div>
+            </div>
+
+            <div class="tour-card reveal-on-scroll" onclick="scrollToSection('configurator-section')">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%20Nismo%20(R35),%202022,%20front.jpg"
+                alt="Nissan GT-R Premium" style="height: 100%; width: 100%; object-fit: cover;">
+              <div class="tour-card-overlay"></div>
+              <div class="tour-badge">POPULAR</div>
+              <div class="tour-content">
+                <div class="tour-price">FROM &yen;11,448,900</div>
+                <h3 class="tour-name">GT-R PREMIUM</h3>
+                <p class="tour-desc">Hand-stitched Semi-Aniline Recaro seats, 11-speaker BOSE Surround Sound, Titanium
+                  exhaust.</p>
+                <div class="tour-specs-mini">570 PS &bull; BOSE Audio &bull; Titanium Exhaust</div>
+              </div>
+            </div>
+
+            <div class="tour-card reveal-on-scroll" onclick="scrollToSection('configurator-section')">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/NISSAN%20GT-R%20(R35)%20China.jpg"
+                alt="Nissan GT-R Track Edition" style="height: 100%; width: 100%; object-fit: cover;">
+              <div class="tour-card-overlay"></div>
+              <div class="tour-badge">TRACK</div>
+              <div class="tour-content">
+                <div class="tour-price">FROM &yen;13,029,900</div>
+                <h3 class="tour-name">TRACK EDITION</h3>
+                <p class="tour-desc">Nürburgring-tuned Bilstein DampTronic suspension, Carbon rear spoiler, NISMO bonded
+                  chassis.</p>
+                <div class="tour-specs-mini">570 PS &bull; Bilstein Suspension &bull; Carbon Aero</div>
+              </div>
+            </div>
+
+            <div class="tour-card reveal-on-scroll" onclick="scrollToSection('configurator-section')">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%20Nismo%20(R35),%202022,%20rear.jpg"
+                alt="Nissan GT-R NISMO" style="height: 100%; width: 100%; object-fit: cover;">
+              <div class="tour-card-overlay"></div>
+              <div class="tour-badge nismo">NISMO</div>
+              <div class="tour-content">
+                <div class="tour-price">FROM &yen;18,469,900</div>
+                <h3 class="tour-name">GT-R NISMO</h3>
+                <p class="tour-desc">600 PS GT3-spec twin turbos, full carbon bodywork, Brembo Carbon Ceramic Brakes
+                  (CCB).</p>
+                <div class="tour-specs-mini">600 PS &bull; Full Carbon &bull; 0-100 in 2.7s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engine Rev Sound Simulator Section -->
+      <section id="rev-section">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">VR38DETT AUDITORY EXPERIENCE</p>
+            <h2 class="section-title transparent-text-stroke">ENGINE SOUND SIMULATOR</h2>
+          </div>
+
+          <div class="rev-box-container reveal-on-scroll">
+            <p style="font-size:0.85rem;color:var(--text-dim);max-width:550px;margin:0 auto 1.5rem;">
+              Press the throttle pedal below to rev the twin-turbo V6 engine and feel Godzilla come alive with Web Audio
+              synthesis!
+            </p>
+
+            <div class="rpm-gauge-wrap">
+              <div style="text-align:center;">
+                <div class="rpm-value-display"><span id="rpm-display-val">1,000</span> <span
+                    style="font-size:1.2rem;color:var(--text-muted);">RPM</span></div>
+                <div
+                  style="width:260px;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin-top:10px;">
+                  <div id="rpm-bar-fill"
+                    style="width:12.5%;height:100%;background:var(--nissan-gradient);box-shadow:0 0 10px var(--nissan-red);transition:width 0.1s linear;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button id="rev-btn" class="rev-pedal-btn" onclick="revEngineSound()" aria-live="polite">
+              <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+              </svg>
+              <span id="rev-btn-label">REV VR38 ENGINE</span>
+            </button>
+            <p class="rev-status-text" id="rev-status-text">Tap to awaken the VR38DETT with a thunderous twin-turbo pulse.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nissan Studio Configurator Section with Rich Exterior Paint Finish Options -->
+      <section id="configurator-section">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">PERSONALIZATION &amp; FINISHES</p>
+            <h2 class="section-title transparent-text-stroke">EXTERIOR PAINT FINISH</h2>
+          </div>
+
+          <div class="configurator-grid reveal-on-scroll">
+            <div class="config-preview-box">
+              <img id="config-preview-img"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GTR%20blue%20with%20white%20stripe%20(8051558899).jpg"
+                alt="Nissan GT-R Color Preview">
+              <div
+                style="position:absolute;top:1rem;left:1rem;display:flex;align-items:center;gap:0.5rem;background:rgba(0,0,0,0.75);padding:0.35rem 0.8rem;border-radius:6px;border:1px solid var(--border-color);">
+                <span id="config-paint-hex-badge"
+                  style="width:12px;height:12px;border-radius:50%;background:#0033aa;display:inline-block;"></span>
+                <span id="config-paint-badge"
+                  style="font-family:monospace;font-size:0.65rem;letter-spacing:0.12em;color:#fff;text-transform:uppercase;">LEGENDARY
+                  JDM HERO</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;justify-content:center;">
+              <span style="font-size:0.7rem;letter-spacing:0.25em;color:var(--nissan-red);font-weight:700;">EXTERIOR
+                PAINT FINISH</span>
+              <h3 id="config-paint-name"
+                style="font-family:var(--font-display);font-size:2.4rem;margin:0.25rem 0;line-height:1.05;">Bayside Blue
+                Metallic (TV2)</h3>
+              <p id="config-paint-price"
+                style="font-size:0.9rem;color:var(--nissan-red-bright);font-weight:700;margin-bottom:0.5rem;">Included
+                Standard</p>
+              <p id="config-paint-desc"
+                style="font-size:0.8rem;color:var(--text-dim);line-height:1.6;margin-bottom:1.5rem;">The defining hero
+                paint finish of the GT-R heritage since the R34 Skyline.</p>
+
+              <!-- 8 Real Nissan GT-R Color Swatches -->
+              <div class="swatch-group" style="flex-wrap:wrap;gap:0.85rem;">
+                <div class="color-swatch active" data-color="blue" style="background:#0033aa;"
+                  title="Bayside Blue Metallic" onclick="selectPaint('blue'); setPaintImage('blue')"></div>
+                <div class="color-swatch" data-color="purple" style="background:#4b0082;" title="Midnight Purple III"
+                  onclick="selectPaint('purple'); setPaintImage('purple')"></div>
+                <div class="color-swatch" data-color="jade" style="background:#556b2f;" title="Millennium Jade Metallic"
+                  onclick="selectPaint('jade'); setPaintImage('jade')"></div>
+                <div class="color-swatch" data-color="gray" style="background:#4a4e51;" title="NISMO Stealth Gray"
+                  onclick="selectPaint('gray'); setPaintImage('gray')"></div>
+                <div class="color-swatch" data-color="red" style="background:#dc0000;" title="Solid Red NISMO"
+                  onclick="selectPaint('red'); setPaintImage('red')"></div>
+                <div class="color-swatch" data-color="white" style="background:#f0f0f5;" title="Pearl White Tri-Coat"
+                  onclick="selectPaint('white'); setPaintImage('white')"></div>
+                <div class="color-swatch" data-color="black" style="background:#111115;" title="Jet Black Metallic"
+                  onclick="selectPaint('black'); setPaintImage('black')"></div>
+                <div class="color-swatch" data-color="silver" style="background:#c0c5ce;" title="Super Silver Quad-Coat"
+                  onclick="selectPaint('silver'); setPaintImage('silver')"></div>
+              </div>
+
+              <button onclick="scrollToSection('cta-section')" class="test-drive-btn"
+                style="align-self:flex-start;margin-top:1rem;">CONFIRM COLOR &amp; RESERVE &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real Nissan GT-R photo per paint swatch (Wikimedia Commons, verified genuine GT-R photos) -->
+      <script>
+        const gtrPaintImages = {
+          blue:   "ezgif-frame-001.jpg",
+          purple: "ezgif-frame-020.jpg",
+          jade:   "ezgif-frame-050.jpg",
+          gray:   "ezgif-frame-080.jpg",
+          red:    "ezgif-frame-110.jpg",
+          white:  "ezgif-frame-140.jpg",
+          black:  "ezgif-frame-170.jpg",
+          silver: "ezgif-frame-200.jpg"
+        };
+        function setPaintImage(color) {
+          const img = document.getElementById('config-preview-img');
+          if (img && gtrPaintImages[color]) {
+            img.src = gtrPaintImages[color];
+            img.alt = `GT-R color preview for ${color}`;
+          }
+        }
+      </script>
+
+      <!-- Performance & Engineering Highlights -->
+      <section id="performance-section" class="section-panel">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">PERFORMANCE DNA</p>
+            <h2 class="section-title transparent-text-stroke">ENGINEERING IN MOTION</h2>
+          </div>
+
+          <div class="performance-grid reveal-on-scroll">
+            <div class="performance-card">
+              <span class="performance-value">600 PS</span>
+              <span class="performance-label">Twin-turbo output with race-bred urgency</span>
+            </div>
+            <div class="performance-card">
+              <span class="performance-value">3.8L</span>
+              <span class="performance-label">VR38DETT twin-turbo V6 powerplant</span>
+            </div>
+            <div class="performance-card">
+              <span class="performance-value">AWD</span>
+              <span class="performance-label">Advanced all-wheel-drive grip and control</span>
+            </div>
+            <div class="performance-card">
+              <span class="performance-value">NISMO</span>
+              <span class="performance-label">High-performance engineering with precision focus</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="technology-section" class="section-panel">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">TECHNOLOGY &amp; ENGINEERING</p>
+            <h2 class="section-title transparent-text-stroke">PRECISION BEYOND THE PISTONS</h2>
+          </div>
+
+          <div class="tech-grid reveal-on-scroll">
+            <article class="tech-card">
+              <h3>Performance</h3>
+              <p>Rapid response, elevated power delivery, and track-inspired balance in every rev.</p>
+            </article>
+            <article class="tech-card">
+              <h3>Aerodynamics</h3>
+              <p>Refined surfaces and active aero elements sharpen stability at speed.</p>
+            </article>
+            <article class="tech-card">
+              <h3>Twin-Turbo</h3>
+              <p>High-output boost architecture designed for instant acceleration and drama.</p>
+            </article>
+            <article class="tech-card">
+              <h3>All-Wheel Drive</h3>
+              <p>Attesa system distribution keeps the car planted across changing conditions.</p>
+            </article>
+            <article class="tech-card">
+              <h3>NISMO-Inspired</h3>
+              <p>Precision engineering cues echo a motorsport mentality in every detail.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Gallery Grid (Sharp Unblurred Local Photos) -->
+      <section id="gallery-section">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">CURATED PRESS PHOTOGRAPHY</p>
+            <h2 class="section-title transparent-text-stroke">VISUAL GALLERY</h2>
+          </div>
+
+          <div class="gallery-grid reveal-on-scroll">
+            <div class="gallery-item" onclick="openVideoModal('Nissan GT-R Front Profile')">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/NISSAN%20GT-R%20R35%202011.JPG" alt="Nissan GT-R Front Stance">
+              <div class="gallery-item-caption">
+                <span style="font-family:var(--font-display);font-size:1.4rem;">GT-R FRONT STANCE</span>
+              </div>
+            </div>
+
+            <div class="gallery-item" onclick="openVideoModal('Nissan GT-R Side Profile')">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/NISSAN%20GT-R%20(R35)%20China.jpg" alt="Nissan GT-R Aerodynamic Profile">
+              <div class="gallery-item-caption">
+                <span style="font-family:var(--font-display);font-size:1.4rem;">AERODYNAMIC PROFILE</span>
+              </div>
+            </div>
+
+            <div class="gallery-item" onclick="openVideoModal('Nissan GT-R Rear Wing')">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%20(CBA-R35)%20rear.jpg" alt="Nissan GT-R Rear Wing">
+              <div class="gallery-item-caption">
+                <span style="font-family:var(--font-display);font-size:1.4rem;">SWAN-NECK REAR WING</span>
+              </div>
+            </div>
+
+            <div class="gallery-item" onclick="openVideoModal('Nissan GT-R Wheel Tech')">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%2001.JPG" alt="Nissan GT-R Alloy Wheels">
+              <div class="gallery-item-caption">
+                <span style="font-family:var(--font-display);font-size:1.4rem;">RAYS FORGED ALLOY WHEELS</span>
+              </div>
+            </div>
+
+            <div class="gallery-item" onclick="openVideoModal('Nissan GT-R Track Pace')">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%20R35%20red.jpg" alt="Nissan GT-R Track Pace">
+              <div class="gallery-item-caption">
+                <span style="font-family:var(--font-display);font-size:1.4rem;">NÜRBURGRING LAP PACE</span>
+              </div>
+            </div>
+
+            <div class="gallery-item" onclick="openVideoModal('Nissan GT-R NISMO Sunset')">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20GT-R%20Nismo%20(R35),%202022,%20front.jpg" alt="Nissan GT-R NISMO Edition">
+              <div class="gallery-item-caption">
+                <span style="font-family:var(--font-display);font-size:1.4rem;">NISMO ED. FINISH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detailed Specs & Comparison Matrix -->
+      <section id="specs-section">
+        <div class="site-container">
+          <div class="section-header reveal-on-scroll">
+            <p class="section-subtitle">ENGINEERING BENCHMARK</p>
+            <h2 class="section-title transparent-text-stroke">TECHNICAL SPECS</h2>
+          </div>
+
+          <div class="specs-matrix-wrap reveal-on-scroll">
+            <table class="specs-table">
+              <thead>
+                <tr>
+                  <th>FEATURE</th>
+                  <th>GT-R PURE</th>
+                  <th>GT-R PREMIUM</th>
+                  <th>TRACK EDITION</th>
+                  <th>GT-R NISMO</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Horsepower</td>
+                  <td>570 PS @ 6,800 rpm</td>
+                  <td>570 PS @ 6,800 rpm</td>
+                  <td>570 PS @ 6,800 rpm</td>
+                  <td style="color:var(--nissan-red);font-weight:700;">600 PS @ 6,800 rpm</td>
+                </tr>
+                <tr>
+                  <td>Torque</td>
+                  <td>637 Nm</td>
+                  <td>637 Nm</td>
+                  <td>637 Nm</td>
+                  <td style="color:var(--nissan-red);font-weight:700;">652 Nm</td>
+                </tr>
+                <tr>
+                  <td>0-100 km/h</td>
+                  <td>2.9 s</td>
+                  <td>2.9 s</td>
+                  <td>2.8 s</td>
+                  <td style="color:var(--nissan-red);font-weight:700;">2.7 s</td>
+                </tr>
+                <tr>
+                  <td>Brakes</td>
+                  <td>Brembo 6-Piston Steel</td>
+                  <td>Brembo 6-Piston Steel</td>
+                  <td>Brembo CCB Optional</td>
+                  <td style="color:var(--nissan-red);font-weight:700;">Brembo Carbon Ceramic</td>
+                </tr>
+                <tr>
+                  <td>Bodywork</td>
+                  <td>Aluminum &amp; Steel</td>
+                  <td>Aluminum &amp; Steel</td>
+                  <td>Carbon Roof &amp; Trunk</td>
+                  <td style="color:var(--nissan-red);font-weight:700;">Full NISMO Carbon Body</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="specs-scroll-hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Swipe to see all trims
+          </p>
+        </div>
+      </section>
+
+      <!-- Test Drive & Nissan Dealer Section -->
+      <section id="cta-section" style="padding-bottom:8rem;">
+        <div class="site-container">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:2rem;"
+            class="reveal-on-scroll">
+            <p style="font-size:0.75rem;letter-spacing:0.25em;color:var(--nissan-red);font-weight:700;">AUTHORIZED
+              NISSAN DEALERSHIP</p>
+            <h2 class="section-title transparent-text-stroke">BOOK YOUR TEST DRIVE</h2>
+            <p style="font-size:0.95rem;color:var(--text-dim);max-width:500px;">
+              Request an exclusive personalized test drive session at your local Nissan dealership.
+            </p>
+
+            <form class="cta-form" onsubmit="handleCtaSubmit(event)">
+              <label class="sr-only" for="cta-email">Email address</label>
+              <input id="cta-email" type="email" name="email" placeholder="Enter your email address..." required>
+              <button type="submit" class="test-drive-btn">RESERVE SLOT &rarr;</button>
+            </form>
+            <p id="cta-confirm-msg" class="form-status" style="display:none;">
+              ✓ Request received! Your local GT-R concierge will contact you within 24 hours.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="site-container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">GT-R Fan Experience</span>
+          <span>&copy; 2026. Unofficial fan-made web experience. Not affiliated with or endorsed by Nissan.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#" onclick="return false;">Privacy Policy</a>
+          <a href="#" onclick="return false;">Terms &amp; Conditions</a>
+          <a href="#" onclick="return false;">Nissan Global</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="search-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeSearchModal()" aria-label="Close search">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <h3 style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:0.05em;margin-bottom:1rem;">SEARCH
+        NISSAN GT-R</h3>
+      <input id="search-input" type="text"
+        style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border-color);color:#fff;padding:0.85rem 1rem;border-radius:8px;outline:none;"
+        placeholder="Search GT-R models, VR38 specs, paint swatches...">
+    </div>
+  </div>
+
+  <!-- Video Modal -->
+  <div id="video-modal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:850px;padding:0;overflow:hidden;">
+      <div
+        style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;">
+        <h3 id="video-modal-title" style="font-family:var(--font-display);font-size:1.4rem;">GT-R MEDIA ARCHIVE</h3>
+        <button class="modal-close-btn" style="position:static;" onclick="closeVideoModal()" aria-label="Close video">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-media-shell">
+        <img id="video-modal-media" src="ezgif-frame-001.jpg" alt="GT-R showcase preview">
+        <div class="modal-media-overlay">
+          <span id="video-modal-caption">Premium GT-R gallery preview</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

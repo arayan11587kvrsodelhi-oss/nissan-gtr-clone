@@ -1,0 +1,9 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nissan GT-R â€” The Legend Reborn</title>
+  <meta name="description"
+    content="Nissan GT-R R35 â€” 600 PS twin-turbo V6. 0-100 km/h in 2.7s. The most iconic Japanese supercar ever built.">
